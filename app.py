@@ -13,7 +13,9 @@ st.set_page_config(layout="wide", page_title="Predikce klimatu Brno")
 def load_data():
     # Načteme data přímo z Excel souboru a listu "Roční_přehled"
     # Řádek 1 (index 0) v Excelu přeskočíme, protože hlavičky jsou na řádku 2 (index 1)
-    df = pd.read_excel("data.xlsx", sheet_name="Roční_přehled", header=1)
+    
+    # !! TADY JE TA OPRAVA !!
+    df = pd.read_excel("data.xlsx", sheet_name="Roční_přehled", header=1, usecols="A:D")
     
     # Přejmenujeme sloupce pro snazší práci
     df.columns = ['Rok', 'Vitr', 'Teplota', 'Srazky']
@@ -41,10 +43,13 @@ avg_vitr = df['Vitr'].mean()
 avg_srazky = df['Srazky'].mean()
 
 # --- Vytvoření predikcí ---
+# Vypočítáme poslední rok s daty, abychom se vyhnuli chybě, pokud by data nebyla kompletní
+posledni_rok = df['Rok'].max()
+
 roky_predikce = [
-    df['Rok'].max() + 10,  # 10 let
-    df['Rok'].max() + 100, # 100 let
-    df['Rok'].max() + 1000 # 1000 let
+    posledni_rok + 10,  # 10 let
+    posledni_rok + 100, # 100 let
+    posledni_rok + 1000 # 1000 let
 ]
 
 predikce = {
